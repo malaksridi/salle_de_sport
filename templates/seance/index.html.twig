@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Séances{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Séances</h1>
+    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('seance_new') }}">Planifier une séance</a>{% endif %}
+</div>
+
+<form class="row g-2 mb-4" method="get" action="{{ path('seance_index') }}">
+    <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Titre, coach ou salle"></div>
+    <div class="col-md-3"><input class="form-control" type="date" name="jour" value="{{ jour }}" aria-label="Jour"></div>
+    <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-outline-primary">Filtrer</button>
+        <a class="btn btn-link" href="{{ path('seance_index') }}">Réinitialiser</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-bordered table-hover align-middle mb-0">
+    <thead><tr><th>Séance</th><th>Date</th><th>Coach</th><th>Salle</th><th>Places</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for s in seances %}
+        <tr>
+            <td>{{ s.titre }}</td>
+            <td>{{ s.dateHeure|date('d/m/Y H:i') }} <span class="text-muted small">({{ s.dureeMinutes }} min)</span></td>
+            <td>{{ s.coach ? s.coach.nomComplet : '—' }}</td>
+            <td>{{ s.salle }}</td>
+            <td>{% if s.complete %}<span class="badge text-bg-danger">Complet</span>{% else %}{{ s.placesRestantes }} / {{ s.nbPlaces }}{% endif %}</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ path('seance_show', {id: s.id}) }}">Détails</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('seance_edit', {id: s.id}) }}">Modifier</a>
+                    {% include 'crud/_delete.html.twig' with {url: path('seance_delete', {id: s.id}), token_id: 'delete' ~ s.id, message: 'Supprimer la séance ' ~ s.titre ~ ' et ses inscriptions ?'} %}
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Aucune séance ne correspond à votre recherche.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

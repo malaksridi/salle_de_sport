@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seance.titre }}{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <h1 class="h2">{{ seance.titre }}</h1>
+    <div>
+        <a class="btn btn-link" href="{{ path('seance_index') }}">Retour à la liste</a>
+        {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('seance_edit', {id: seance.id}) }}">Modifier</a>{% endif %}
+    </div>
+</div>
+<dl class="row">
+    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ seance.dateHeure|date('d/m/Y à H:i') }} ({{ seance.dureeMinutes }} min)</dd>
+    <dt class="col-sm-3">Coach</dt>
+    <dd class="col-sm-9">{% if seance.coach %}<a href="{{ path('coach_show', {id: seance.coach.id}) }}">{{ seance.coach.nomComplet }}</a> — {{ seance.coach.specialite }}{% else %}—{% endif %}</dd>
+    <dt class="col-sm-3">Salle</dt><dd class="col-sm-9">{{ seance.salle }}</dd>
+    <dt class="col-sm-3">Places</dt><dd class="col-sm-9">{{ seance.reservations|length }} prises sur {{ seance.nbPlaces }} ({{ seance.placesRestantes }} restantes)</dd>
+</dl>
+
+<h2 class="h4">Inscrits</h2>
+<ul>
+{% for r in seance.reservations %}
+    <li><a href="{{ path('adherent_show', {id: r.adherent.id}) }}">{{ r.adherent.nomComplet }}</a></li>
+{% else %}
+    <li class="list-unstyled text-muted">Personne n'est encore inscrit.</li>
+{% endfor %}
+</ul>
+{% if is_granted('ROLE_ADMIN') and not seance.complete %}
+    <a class="btn btn-outline-primary" href="{{ path('reservation_new') }}">Inscrire un adhérent</a>
+{% endif %}
+{% endblock %}

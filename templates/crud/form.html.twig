@@ -1,0 +1,26 @@
+{# Formulaire partagé par les pages "nouveau" et "modifier" #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+    <div class="card p-4">
+        <h1 class="h2 mb-4">{{ titre }}</h1>
+
+        {% if entity.photo is defined and entity.photo %}
+            <div class="mb-3 d-flex align-items-center gap-3">
+                <img class="avatar avatar-lg" src="{{ asset('uploads/' ~ entity.photo) }}" alt="Photo actuelle">
+                <span class="text-muted small">Photo actuelle. Choisissez un fichier pour la remplacer.</span>
+            </div>
+        {% endif %}
+
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <a class="btn btn-link" href="{{ retour }}">Annuler</a>
+        {{ form_end(form) }}
+    </div>
+    </div>
+</div>
+{% endblock %}

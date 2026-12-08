@@ -1,0 +1,11 @@
+:root { --bs-primary: #0f766e; --bs-primary-rgb: 15,118,110; --bs-link-color: #0f766e; --bs-link-color-rgb: 15,118,110; --bs-link-hover-color: #0b5e58; --bs-link-hover-color-rgb: 11,94,88; }
+body { background: #f4f5f3; min-height: 100vh; }
+h1, h2, h3, .navbar-brand { font-family: "Trebuchet MS", Georgia, serif; letter-spacing: .5px; }
+.navbar { background: #1f2a2e; }
+.navbar .nav-link.active { color: #fff; border-bottom: 2px solid #2dd4bf; }
+.btn-primary { --bs-btn-bg: #0f766e; --bs-btn-border-color: #0f766e; --bs-btn-hover-bg: #0b5e58; --bs-btn-hover-border-color: #0b5e58; --bs-btn-active-bg: #0b5e58; --bs-btn-active-border-color: #0b5e58; }
+.btn-outline-primary { --bs-btn-color: #0f766e; --bs-btn-border-color: #0f766e; --bs-btn-hover-bg: #0f766e; --bs-btn-hover-border-color: #0f766e; --bs-btn-active-bg: #0f766e; }
+.progress-bar { background-color: #0f766e; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #d5ece9; color: #0b5e58; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; flex: none; }
+.avatar-lg { width: 120px; height: 120px; font-size: 2.2rem; }
+.table > :not(caption) > * > * { vertical-align: middle; }

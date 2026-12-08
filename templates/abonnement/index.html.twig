@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Abonnements{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Abonnements</h1>
+    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('abonnement_new') }}">Ajouter un abonnement</a>{% endif %}
+</div>
+
+<div class="table-responsive">
+<table class="table table-bordered table-hover align-middle mb-0">
+    <thead><tr><th>Formule</th><th>Type</th><th>Prix</th><th>Durée</th><th>Adhérents</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for ab in abonnements %}
+        <tr>
+            <td>{{ ab.libelle }}</td>
+            <td>{{ ab.typeLibelle }}</td>
+            <td>{{ ab.prix }} DT</td>
+            <td>{{ ab.dureeMois }} mois</td>
+            <td>{{ ab.adherents|length }}</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ path('abonnement_show', {id: ab.id}) }}">Détails</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('abonnement_edit', {id: ab.id}) }}">Modifier</a>
+                    {% include 'crud/_delete.html.twig' with {url: path('abonnement_delete', {id: ab.id}), token_id: 'delete' ~ ab.id, message: 'Supprimer la formule ' ~ ab.libelle ~ ' ? Les adhérents concernés perdront leur abonnement.'} %}
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Aucun abonnement. Créez d'abord les formules mensuelle, trimestrielle et annuelle.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

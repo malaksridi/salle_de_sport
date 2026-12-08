@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscriptions aux séances{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Inscriptions aux séances</h1>
+    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('reservation_new') }}">Inscrire un adhérent</a>{% endif %}
+</div>
+
+<div class="table-responsive">
+<table class="table table-bordered table-hover align-middle mb-0">
+    <thead><tr><th>Adhérent</th><th>Séance</th><th>Date de la séance</th><th>Inscrit le</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for r in reservations %}
+        <tr>
+            <td><a href="{{ path('adherent_show', {id: r.adherent.id}) }}">{{ r.adherent.nomComplet }}</a></td>
+            <td><a href="{{ path('seance_show', {id: r.seance.id}) }}">{{ r.seance.titre }}</a></td>
+            <td>{{ r.seance.dateHeure|date('d/m/Y H:i') }}</td>
+            <td>{{ r.dateReservation|date('d/m/Y') }}</td>
+            <td class="text-end text-nowrap">
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('reservation_edit', {id: r.id}) }}">Modifier</a>
+                    {% include 'crud/_delete.html.twig' with {url: path('reservation_delete', {id: r.id}), token_id: 'delete' ~ r.id, message: "Annuler l'inscription de " ~ r.adherent.nomComplet ~ ' ?'} %}
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucune inscription pour le moment.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

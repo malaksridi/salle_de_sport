@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Adhérents{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Adhérents</h1>
+    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('adherent_new') }}">Ajouter un adhérent</a>{% endif %}
+</div>
+
+<form class="row g-2 mb-4" method="get" action="{{ path('adherent_index') }}">
+    <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Rechercher par nom ou prénom"></div>
+    <div class="col-md-4">
+        <select class="form-select" name="type" aria-label="Type d'abonnement">
+            <option value="">Tous les types d'abonnement</option>
+            {% for value, label in types %}
+                <option value="{{ value }}" {{ type == value ? 'selected' }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-outline-primary">Filtrer</button>
+        <a class="btn btn-link" href="{{ path('adherent_index') }}">Réinitialiser</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-bordered table-hover align-middle mb-0">
+    <thead><tr><th>Adhérent</th><th>Email</th><th>Abonnement</th><th>Fin</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for a in adherents %}
+        <tr>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    {% if a.photo %}<img class="avatar" src="{{ asset('uploads/' ~ a.photo) }}" alt="">
+                    {% else %}<span class="avatar">{{ (a.prenom|first ~ a.nom|first)|upper }}</span>{% endif %}
+                    {{ a.nomComplet }}
+                </div>
+            </td>
+            <td>{{ a.email }}</td>
+            <td>{{ a.abonnement ? a.abonnement.typeLibelle : '—' }}</td>
+            <td>
+                {% if a.dateFinAbonnement %}
+                    <span class="{{ a.abonnementActif ? 'text-success' : 'text-danger' }}">{{ a.dateFinAbonnement|date('d/m/Y') }}{{ a.abonnementActif ? '' : ' (expiré)' }}</span>
+                {% else %}—{% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ path('adherent_show', {id: a.id}) }}">Fiche</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('adherent_edit', {id: a.id}) }}">Modifier</a>
+                    {% include 'crud/_delete.html.twig' with {url: path('adherent_delete', {id: a.id}), token_id: 'delete' ~ a.id, message: 'Supprimer ' ~ a.nomComplet ~ ' et ses inscriptions ?'} %}
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucun adhérent ne correspond à votre recherche.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

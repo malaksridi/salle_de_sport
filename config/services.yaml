@@ -1,0 +1,16 @@
+# config/services.yaml
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            # dossier où sont enregistrées les photos (adhérents, coachs)
+            $targetDirectory: '%kernel.project_dir%/public/uploads'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Kernel.php'

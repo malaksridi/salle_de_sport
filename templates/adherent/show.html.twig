@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ adherent.nomComplet }}{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div class="d-flex align-items-center gap-4">
+        {% if adherent.photo %}<img class="avatar avatar-lg" src="{{ asset('uploads/' ~ adherent.photo) }}" alt="Photo de {{ adherent.nomComplet }}">
+        {% else %}<span class="avatar avatar-lg">{{ (adherent.prenom|first ~ adherent.nom|first)|upper }}</span>{% endif %}
+        <div>
+            <h1 class="h2 mb-1">{{ adherent.nomComplet }}</h1>
+            <div class="text-muted">{{ adherent.email }}{% if adherent.telephone %} · {{ adherent.telephone }}{% endif %}</div>
+        </div>
+    </div>
+    <div class="text-nowrap">
+        <a class="btn btn-link" href="{{ path('adherent_index') }}">Retour à la liste</a>
+        {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('adherent_edit', {id: adherent.id}) }}">Modifier</a>{% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <h2 class="h4">Abonnement</h2>
+        {% if adherent.abonnement %}
+            <dl class="row">
+                <dt class="col-5">Formule</dt><dd class="col-7">{{ adherent.abonnement.libelle }} ({{ adherent.abonnement.typeLibelle }})</dd>
+                <dt class="col-5">Prix</dt><dd class="col-7">{{ adherent.abonnement.prix }} DT</dd>
+                <dt class="col-5">Début</dt><dd class="col-7">{{ adherent.dateDebutAbonnement|date('d/m/Y') }}</dd>
+                <dt class="col-5">Fin</dt><dd class="col-7">{{ adherent.dateFinAbonnement|date('d/m/Y') }}</dd>
+                <dt class="col-5">Statut</dt>
+                <dd class="col-7">{% if adherent.abonnementActif %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-danger">Expiré</span>{% endif %}</dd>
+            </dl>
+        {% else %}
+            <p class="text-muted">Aucun abonnement souscrit.</p>
+        {% endif %}
+        <dl class="row">
+            <dt class="col-5">Né(e) le</dt><dd class="col-7">{{ adherent.dateNaissance ? adherent.dateNaissance|date('d/m/Y') : '—' }}</dd>
+            <dt class="col-5">Inscrit le</dt><dd class="col-7">{{ adherent.dateInscription|date('d/m/Y') }}</dd>
+        </dl>
+    </div>
+
+    <div class="col-lg-7">
+        <h2 class="h4">Séances réservées ({{ adherent.reservations|length }})</h2>
+        {% if adherent.reservations is empty %}
+            <p class="text-muted">Cet adhérent n'est inscrit à aucune séance.</p>
+        {% else %}
+            <ul class="list-group">
+            {% for r in adherent.reservations %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <a href="{{ path('seance_show', {id: r.seance.id}) }}">{{ r.seance.titre }}</a>
+                    <span>{{ r.seance.dateHeure|date('d/m/Y H:i') }} · {{ r.seance.coach ? r.seance.coach.nomComplet : 'sans coach' }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

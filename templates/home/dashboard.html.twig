@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block body %}
+<h1 class="h2 mb-4">Tableau de bord</h1>
+
+<div class="row g-3 mb-5">
+    <div class="col-6 col-md-3"><div class="card p-3 text-center h-100"><span class="fs-2 text-primary">{{ nbAdherents }}</span><span>adhérents, dont {{ nbActifs }} avec un abonnement actif</span></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 text-center h-100"><span class="fs-2 text-primary">{{ nbCoachs }}</span><span>coachs</span></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 text-center h-100"><span class="fs-2 text-primary">{{ nbSeances }}</span><span>séances planifiées, {{ nbReservations }} inscriptions</span></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 text-center h-100"><span class="fs-2 text-primary">{{ chiffreAffaires|number_format(2, ',', ' ') }} DT</span><span>d'abonnements souscrits</span></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <h2 class="h4">Prochaines séances</h2>
+            <span class="text-muted small">Remplissage moyen : {{ tauxRemplissage }} %</span>
+        </div>
+        {% if prochaines is empty %}
+            <p class="text-muted">Aucune séance à venir. {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('seance_new') }}">Planifier une séance</a>{% endif %}</p>
+        {% else %}
+            <div class="list-group">
+            {% for s in prochaines %}
+                {% set pris = s.reservations|length %}
+                {% set pct = s.nbPlaces > 0 ? (pris * 100 / s.nbPlaces)|round : 0 %}
+                <a class="list-group-item list-group-item-action" href="{{ path('seance_show', {id: s.id}) }}">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ s.titre }}</strong>
+                        <span>{{ s.dateHeure|date('d/m/Y H:i') }}</span>
+                    </div>
+                    <div class="small text-muted">{{ s.coach ? s.coach.nomComplet : 'Sans coach' }} · salle {{ s.salle }}</div>
+                    <div class="progress mt-2" style="height: 6px;" role="progressbar" aria-label="Remplissage" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar {{ pct >= 100 ? 'bg-danger' : '' }}" style="width: {{ pct }}%"></div>
+                    </div>
+                    <div class="small mt-1">{{ s.placesRestantes }} place(s) restante(s) sur {{ s.nbPlaces }}</div>
+                </a>
+            {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+        <h2 class="h4">Abonnements à renouveler</h2>
+        <p class="text-muted small">Abonnements actifs qui se terminent dans les 7 prochains jours.</p>
+        {% if expirantBientot is empty %}
+            <p>Aucun abonnement n'expire cette semaine.</p>
+        {% else %}
+            <ul class="list-group">
+            {% for a in expirantBientot %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <a href="{{ path('adherent_show', {id: a.id}) }}">{{ a.nomComplet }}</a>
+                    <span class="text-danger">jusqu'au {{ a.dateFinAbonnement|date('d/m/Y') }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

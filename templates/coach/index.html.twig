@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Coachs{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Coachs</h1>
+    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('coach_new') }}">Ajouter un coach</a>{% endif %}
+</div>
+
+<form class="row g-2 mb-4" method="get" action="{{ path('coach_index') }}">
+    <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Rechercher par nom ou spécialité"></div>
+    <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-outline-primary">Rechercher</button>
+        <a class="btn btn-link" href="{{ path('coach_index') }}">Réinitialiser</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-bordered table-hover align-middle mb-0">
+    <thead><tr><th>Coach</th><th>Spécialité</th><th>Email</th><th>Séances</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for c in coachs %}
+        <tr>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    {% if c.photo %}<img class="avatar" src="{{ asset('uploads/' ~ c.photo) }}" alt="">
+                    {% else %}<span class="avatar">{{ (c.prenom|first ~ c.nom|first)|upper }}</span>{% endif %}
+                    {{ c.nomComplet }}
+                </div>
+            </td>
+            <td>{{ c.specialite }}</td>
+            <td>{{ c.email ?: '—' }}</td>
+            <td>{{ c.seances|length }}</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ path('coach_show', {id: c.id}) }}">Détails</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('coach_edit', {id: c.id}) }}">Modifier</a>
+                    {% include 'crud/_delete.html.twig' with {url: path('coach_delete', {id: c.id}), token_id: 'delete' ~ c.id, message: 'Supprimer le coach ' ~ c.nomComplet ~ ' ? Ses séances resteront sans coach.'} %}
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucun coach trouvé.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+# Jetons CSRF classiques (stockés en session) : fonctionnent sans Stimulus/JS.
+# Les formulaires Symfony et les liens de suppression (POST + token) sont protégés.
+framework:
+    form:
+        csrf_protection: true
+    csrf_protection: true

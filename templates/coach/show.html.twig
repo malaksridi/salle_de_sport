@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ coach.nomComplet }}{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div class="d-flex align-items-center gap-4">
+        {% if coach.photo %}<img class="avatar avatar-lg" src="{{ asset('uploads/' ~ coach.photo) }}" alt="Photo de {{ coach.nomComplet }}">
+        {% else %}<span class="avatar avatar-lg">{{ (coach.prenom|first ~ coach.nom|first)|upper }}</span>{% endif %}
+        <div>
+            <h1 class="h2 mb-1">{{ coach.nomComplet }}</h1>
+            <div class="text-muted">{{ coach.specialite }}{% if coach.email %} · {{ coach.email }}{% endif %}</div>
+        </div>
+    </div>
+    <div class="text-nowrap">
+        <a class="btn btn-link" href="{{ path('coach_index') }}">Retour à la liste</a>
+        {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('coach_edit', {id: coach.id}) }}">Modifier</a>{% endif %}
+    </div>
+</div>
+
+<h2 class="h4">Séances animées ({{ coach.seances|length }})</h2>
+<ul class="list-group">
+{% for s in coach.seances %}
+    <li class="list-group-item d-flex justify-content-between">
+        <a href="{{ path('seance_show', {id: s.id}) }}">{{ s.titre }}</a>
+        <span>{{ s.dateHeure|date('d/m/Y H:i') }} · salle {{ s.salle }}</span>
+    </li>
+{% else %}
+    <li class="list-group-item text-muted">Aucune séance planifiée.</li>
+{% endfor %}
+</ul>
+{% endblock %}

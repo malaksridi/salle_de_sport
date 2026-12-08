@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ abonnement.libelle }}{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <h1 class="h2">{{ abonnement.libelle }}</h1>
+    <div>
+        <a class="btn btn-link" href="{{ path('abonnement_index') }}">Retour à la liste</a>
+        {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('abonnement_edit', {id: abonnement.id}) }}">Modifier</a>{% endif %}
+    </div>
+</div>
+<dl class="row">
+    <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ abonnement.typeLibelle }}</dd>
+    <dt class="col-sm-3">Prix</dt><dd class="col-sm-9">{{ abonnement.prix }} DT</dd>
+    <dt class="col-sm-3">Durée</dt><dd class="col-sm-9">{{ abonnement.dureeMois }} mois</dd>
+</dl>
+<h2 class="h4">Adhérents abonnés ({{ abonnement.adherents|length }})</h2>
+<ul>
+{% for a in abonnement.adherents %}
+    <li><a href="{{ path('adherent_show', {id: a.id}) }}">{{ a.nomComplet }}</a></li>
+{% else %}
+    <li class="list-unstyled text-muted">Personne n'a encore choisi cette formule.</li>
+{% endfor %}
+</ul>
+{% endblock %}
